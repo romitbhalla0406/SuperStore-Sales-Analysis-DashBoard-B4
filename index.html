@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2015 Strategic Turnaround Blueprint | US Superstore</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --accent-blue: #3b82f6;
+            --border-color: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .deck-container {
+            width: 90vw;
+            max-width: 1200px;
+            height: 80vh;
+            max-height: 700px;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease-in-out;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        /* Slide Header */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .slide-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .slide-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Slide Body Content */
+        .slide-content {
+            flex: 1;
+            display: flex;
+            gap: 25px;
+        }
+
+        /* Grid Systems */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Components */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-header {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .badge-green { color: var(--accent-green); }
+        .badge-red { color: var(--accent-red); }
+        .badge-amber { color: var(--accent-amber); }
+
+        .list-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .list-bullet {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-blue);
+            margin-right: 12px;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        /* Controls Footer */
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .slide-counter {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: var(--bg-card);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Title Slide Specifics */
+        .title-slide {
+            justify-content: center;
+            align-items: flex-start;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #0f172a 100%);
+        }
+
+        .title-slide h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            line-height: 1.1;
+        }
+
+        .title-slide h2 {
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+
+        .meta-tag {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="deck-container">
+        
+        <!-- SLIDE 1: Title Slide -->
+        <div class="slide active title-slide">
+            <span class="meta-tag">EXECUTIVE BRIEFING // STRATEGIC ACTION PLAN</span>
+            <h1>Operational Margin Diagnostics</h1>
+            <h2>2015 Turnaround Blueprint</h2>
+            <p style="color: var(--text-muted); max-width: 600px; line-height: 1.6;">
+                A localized analysis of margin bleed within a $1.92M fiscal year, isolating root causes across territories, logistics channels, and product sub-categories[cite: 2].
+            </p>
+            <div style="margin-top: 40px; font-size: 0.85rem; color: var(--text-muted);">
+                Prepared by: Data & Analytics Strategy Team
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Executive Summary / Top-Line -->
+        <div class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-subtitle">Performance Overview</div>
+                    <div class="slide-title">Top-Line Strength vs. Margin Erosion</div>
+                </div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-header">TOTAL REVENUE</div>
+                        <div class="card-value badge-green">$1,924,337.88</div>
+                        <div class="card-desc">$320,722.98 monthly average, demonstrating strong market demand[cite: 1, 2].</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">REVENUE GROWTH</div>
+                        <div class="card-value badge-green">+15.9%</div>
+                        <div class="card-desc">H1 Growth Trajectory reflects solid top-line momentum[cite: 1, 2].</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">BASELINE NET MARGIN</div>
+                        <div class="card-value badge-amber">11.64%</div>
+                        <div class="card-desc">Healthy baseline aggregate profitability masking critical localized losses[cite: 1, 2].</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Regional Divergence -->
+        <div class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-subtitle">Geographic Breakdown</div>
+                    <div class="slide-title">Severe Regional Divergence</div>
+                </div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card" style="border-left: 4px solid var(--accent-green);">
+                        <div class="card-header">PROFIT ENGINES (COASTS)</div>
+                        <div class="list-item"><div class="list-bullet"></div><div><strong>East Region:</strong> $592,171.49 Revenue | $85,291.40 Profit[cite: 1, 2]</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div><strong>West Region:</strong> $526,776.57 Revenue | $75,844.79 Profit[cite: 1, 2]</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div><strong>Central Region:</strong> $448,284.70 Revenue[cite: 1]</div></div>
+                        <p class="card-desc" style="margin-top: 15px;">Coasts consistently operate at peak ~14.4% to 17.3% net profit margins[cite: 1, 2].</p>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--accent-red);">
+                        <div class="card-header">DEFICITS & ANOMALIES</div>
+                        <div class="list-item"><div class="list-bullet" style="background-color: var(--accent-red);"></div><div><strong>South Region Deficit:</strong> $357,105.12 Revenue | <span class="badge-red">-$14,424.05 Loss (-4.04% margin)</span>[cite: 1, 2]</div></div>
+                        <div class="list-item"><div class="list-bullet" style="background-color: var(--accent-amber);"></div><div><strong>North Region Anomaly:</strong> $0.00 Sales[cite: 1, 2]</div></div>
+                        <p class="card-desc" style="margin-top: 15px;">South region revenue is fully consumed by localized operational bleed[cite: 2]. North requires mapping verification (unpenetrated market vs. data pipeline issue)[cite: 1, 2].</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: South Region Waterfall -->
+        <div class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-subtitle">Root Cause Analysis</div>
+                    <div class="slide-title">South Region Margin Waterfall Drawdown</div>
+                </div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">SOUTH REGIONAL LOSS DRIVERS</div>
+                        <div class="list-item">
+                            <div class="list-bullet" style="background-color: var(--accent-red);"></div>
+                            <div><strong>Telephones & Communication:</strong> <span class="badge-red">-$12,904.99 Loss</span>[cite: 1, 2]</div>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-bullet" style="background-color: var(--accent-red);"></div>
+                            <div><strong>Envelopes:</strong> <span class="badge-red">-$4,321.13 Loss</span>[cite: 1, 2]</div>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-bullet" style="background-color: var(--accent-red);"></div>
+                            <div><strong>Total Regional Net Loss:</strong> <span class="badge-red">-$14,424.05</span>[cite: 1, 2]</div>
+                        </div>
+                    </div>
+                    <div class="card" style="background: rgba(245, 158, 11, 0.05); border: 1px solid var(--accent-amber);">
+                        <div class="card-header badge-amber">SYSTEMIC CONTRADICTION</div>
+                        <p style="font-size: 1.05rem; line-height: 1.6; color: var(--text-main);">
+                            Telephones generate <strong>$40,790.51 profit nationwide</strong>[cite: 1, 2]. 
+                            <br><br>
+                            This catastrophic localized loss in the South indicates a <strong>severe territory-specific vendor contract or freight failure</strong>, rather than a broader product viability issue[cite: 2].
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Portfolio Matrix -->
+        <div class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-subtitle">Product Category Diagnostics</div>
+                    <div class="slide-title">Product Portfolio Profitability Matrix</div>
+                </div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-4">
+                    <div class="card" style="border-top: 3px solid var(--accent-green);">
+                        <div class="card-header badge-green">THE ENGINES (High Margin / Profit)</div>
+                        <div style="font-weight: 700; font-size: 1.1rem;">Binders & Accessories</div>
+                        <p class="card-desc">31.89% Margin | $59,296.39 Net Profit[cite: 1, 2]</p>
+                        <div style="font-weight: 700; font-size: 1.1rem; margin-top: 10px;">Chairs & Chairmats</div>
+                        <p class="card-desc">$48,695.84 Net Profit[cite: 1, 2]</p>
+                    </div>
+                    <div class="card" style="border-top: 3px solid var(--accent-amber);">
+                        <div class="card-header badge-amber">VOLUME TRAPS (High Rev / Low Yield)</div>
+                        <div style="font-weight: 700; font-size: 1.1rem;">Office Machines</div>
+                        <p class="card-desc">$318,169.68 Revenue (Top Performer)[cite: 1, 2]</p>
+                        <p class="card-desc" style="color: var(--accent-amber);">Yields a disproportionately low 2.77% margin[cite: 1, 2]. Consumes heavy warehouse/logistics capacity without net return[cite: 2].</p>
+                    </div>
+                    <div class="card" style="border-top: 3px solid var(--accent-red);">
+                        <div class="card-header badge-red">THE BLEEDERS (Net Loss Lines)</div>
+                        <div style="font-weight: 700; font-size: 1.1rem;">Tables</div>
+                        <p class="card-desc">-3.74% Margin | <span class="badge-red">-$7,240.07 Net Loss</span>[cite: 1, 2]</p>
+                        <p class="card-desc">Driven by extreme losses in East (-$10,627.62) and Central (-$8,115.24) regions[cite: 1, 2].</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">STRATEGIC MANDATE</div>
+                        <p class="card-desc" style="font-size: 0.95rem; line-height: 1.5;">
+                            Scale upper-right engines[cite: 2], enforce strict minimum margin floors on volume traps[cite: 1, 2], and aggressively restructure or discontinue bleeder categories[cite: 1, 2].
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Logistics Drag -->
+        <div class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-subtitle">Supply Chain Optimization</div>
+                    <div class="slide-title">Logistics Overhead & Mode Divergence</div>
+                </div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">SHIPPING MODE EFFICIENCY</div>
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Regular Air</span>
+                                <span class="badge-green">$149,751.80 Net Profit</span>
+                            </div>
+                            <div class="card-desc">Freight Footprint: $10,984.57[cite: 1, 2]</div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Delivery Truck Freight</span>
+                                <span class="badge-red">52.2% Total Shipping Cost</span>
+                            </div>
+                            <div class="card-desc">Consumes $12,137.80 in freight expenses[cite: 1, 2]</div>
+                        </div>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--accent-red);">
+                        <div class="card-header badge-red">THE COMPOUND LOSS EQUATION</div>
+                        <p style="font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">
+                            <strong>Heavy Items (Tables) + High-Cost Freight (Delivery Truck) + Regional Inefficiencies = Margin Abyss</strong>[cite: 2]
+                        </p>
+                        <p class="card-desc">
+                            For heavy cargo containers (e.g., Jumbo Drums), the baseline cost of Delivery Truck logistics inherently exceeds unit markups, guaranteeing net deficits[cite: 1, 2]. Tables alone created an -$18.7k combined crater across East and Central territories[cite: 2].
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Strategic Mandates -->
+        <div class="slide">
+            <div class="slide-header">
+                <div>
+                    <div class="slide-subtitle">Action Plan</div>
+                    <div class="slide-title">Executive Action Plan & Strategic Mandates</div>
+                </div>
+            </div>
+            <div class="slide-content">
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-header">1. REGIONAL TRIAGE</div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Audit vendor contracts & freight fulfillment in South territory[cite: 1, 2].</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Address Telephones (-$12.9k) and Envelopes (-$4.3k) margin bleed[cite: 1, 2].</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Verify North region $0 sales mapping anomaly[cite: 1, 2].</div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">2. LOGISTICS & PRICING</div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Shift heavy cargo (Tables/Machines) from Delivery Trucks to regional hubs[cite: 1, 2].</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Reprice or discontinue Tables line in East/Central regions[cite: 1, 2].</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Enforce mandatory pricing floors on Office Machines (2.77% margin)[cite: 1, 2].</div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">3. CAPITAL REALLOCATION</div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Reallocate marketing/inventory to East ($85.2k profit) & West ($75.8k profit)[cite: 1, 2].</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Double down on Binders (31.89% margin) and Chairs[cite: 1, 2].</div></div>
+                        <div class="list-item"><div class="list-bullet"></div><div>Pivot focus from top-line revenue to bottom-line wealth creation[cite: 2].</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="btn" id="prevBtn" onclick="changeSlide(-1)">Previous</button>
+        <span class="slide-counter" id="slideCounter">Slide 1 of 7</span>
+        <button class="btn" id="nextBtn" onclick="changeSlide(1)">Next</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const slideCounter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progress');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+
+            slideCounter.textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+            progressBar.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+            updateSlide();
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>
